@@ -203,16 +203,16 @@ def start(
     # Load the JSON data from the input
     flake_lock_json: dict[str, Any] = json.loads(input_data)
 
+    modified_data = json.dumps(
+        update_flake_lock(LockFile.from_dict(flake_lock_json)).to_dict(), indent=2
+    )
+
     if program_args.check:
         if not check_lock_file(LockFile.from_dict(flake_lock_json)):
             exit(1)
         else:
             print("All ok!")
             return
-
-    modified_data = json.dumps(
-        update_flake_lock(LockFile.from_dict(flake_lock_json)).to_dict(), indent=2
-    )
 
     if program_args.in_place:
         if program_args.filename == "-":
