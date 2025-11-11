@@ -55,7 +55,7 @@ class Node:
             case "path":
                 return f"file:{original['path']}"
             case "indirect":
-                return f"{original['id']}{ref}{rev}"
+                return f"{original['id']}{ref}"
             case _:
                 raise ValueError(f"Unknown type {original['type']}")
 
