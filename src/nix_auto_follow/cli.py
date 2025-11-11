@@ -120,45 +120,40 @@ def check_lock_file(flake_lock: LockFile) -> bool:
     return True
 
 
-def update_flake_lock(flake_lock: LockFile) -> LockFile:
-    # Start at root
-    root_inputs = flake_lock.root_node.inputs
-
-    if root_inputs is None:
-        return flake_lock
-
-    # map each node's inputs to their references, e.g. for
-    #
-    # a.inputs = {"nixpkgs": "nixpkgs_1"}
-    # b.inputs = {"nixpkgs": "nixpkgs_2"}
-    # root.inputs = {"nixpkgs": "nixpkgs_3"}
-    #
-    # this generates {"nixpkgs": ["nixpkgs_1", "nixpkgs_2", "nixpkgs_3"]}
-    input_refs: dict[str, list[str]] = {}
+def update_flake_lock(flake_lock: LockFile) ->LockFile:
+    """Update the flake.lock file to ensure inputs with same URLs point to same nodes."""
+    # Create a mapping from URL to node name
+    url_to_node: dict[str, str] = {}
+    
+    # First pass: build URL to node mapping
+    for name, node in flake_lock.nodes.items():
+        try:
+            url = node.get_url()
+            if url not in url_to_node:
+                url_to_node[url] = name
+        except ValueError:
+            # Skip nodes that don't have URLs (like root node)
+            continue
+    
+    # Second pass: update inputs to point to canonical nodes
     for node in flake_lock.nodes.values():
         if node.inputs is None:
             continue
-        for node_input_key, node_input_ref in node.inputs.items():
-            if isinstance(node_input_ref, list):
+            
+        for key, ref in node.inputs.items():
+            if isinstance(ref, list):
                 continue
-            input_refs.setdefault(node_input_key, []).append(node_input_ref)
-
-    # for each node input that matches a root node input, replace it
-    # with the root node's input definition; e.g. for
-    #
-    # a.inputs = {"nixpkgs": "nixpkgs_1"}
-    # b.inputs = {"nixpkgs": "nixpkgs_2"}
-    # root.inputs = {"nixpkgs": "nixpkgs_3"}
-    # input_refs = {"nixpkgs": ["nixpkgs_1", "nixpkgs_2", "nixpkgs_3"]}
-    #
-    # rewrite replace the definitions of "nixpkgs_1" and "nixpkg_2"
-    # with "nixpkgs_3"'s definition
-    for key, ref in root_inputs.items():
-        if isinstance(ref, list):
-            continue
-        for node_ref in input_refs.get(key, ()):
-            flake_lock.nodes[node_ref] = flake_lock.nodes[ref]
-
+                
+            try:
+                ref_node = flake_lock.nodes[ref]
+                url = ref_node.get_url()
+                if url in url_to_node and url_to_node[url] != ref:
+                    # Update the reference to point to the canonical node
+                    node.inputs[key] = url_to_node[url]
+            except ValueError:
+                # Skip nodes that don't have URLs
+                continue
+    
     return flake_lock
 
 
