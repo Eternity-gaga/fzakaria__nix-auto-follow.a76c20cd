@@ -156,7 +156,7 @@ def update_flake_lock(flake_lock: LockFile) -> LockFile:
     for key, ref in root_inputs.items():
         if isinstance(ref, list):
             continue
-        for node_ref in input_refs.get(key, ()):
+        for node_ref in input_refs.get(key, ())[1:]:
             flake_lock.nodes[node_ref] = flake_lock.nodes[ref]
 
     return flake_lock
