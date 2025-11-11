@@ -18,46 +18,51 @@ class Node:
     remaining: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "Node":
-        inputs = data.pop("inputs", None)
-        remaining = data
-        return cls(inputs, remaining)
+    def from_dict(cls, data: dict[str, Any]) ->'Node':
+        """TODO: Implement this function"""
+        inputs = data.get("inputs")
+        remaining = {k: v for k, v in data.items() if k != "inputs"}
+        return cls(inputs=inputs if inputs is not None else None, remaining=remaining)
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) ->dict[str, Any]:
         """Convert the Node to a dictionary.
 
         In order to minimize diff with the original lockfile,
         we only include the `inputs` key if it is not None.
         """
-        if self.inputs is None:
-            return self.remaining
-        else:
-            return {"inputs": self.inputs, **self.remaining}
+        """TODO: Implement this function"""
+        result = self.remaining.copy()
+        if self.inputs is not None:
+            result["inputs"] = self.inputs
+        return result
 
-    def get_url(self) -> str:
+    def get_url(self) ->str:
         """
         Should reconstruct the Flake URL for the given Node.
 
         @see https://nix.dev/manual/nix/2.22/command-ref/new-cli/nix3-flake#types
         """
-        if "original" not in self.remaining:
-            raise ValueError("Node does not have a locked attribute.")
-        original = self.remaining["original"]
-        ref = f"/{original['ref']}" if "ref" in original else ""
-        rev = f"/{original['rev']}" if "rev" in original else ""
-        rev_or_ref = next((x for x in [rev, ref] if x), "")
-
-        match original["type"]:
-            case "github":
-                return f"github:{original['owner']}/{original['repo']}{rev_or_ref}"
-            case "gitlab":
-                return f"gitlab:{original['owner']}/{original['repo']}{rev_or_ref}"
-            case "path":
-                return f"file:{original['path']}"
-            case "indirect":
-                return f"{original['id']}{ref}{rev}"
-            case _:
-                raise ValueError(f"Unknown type {original['type']}")
+        """TODO: Implement this function"""
+        node_type = self.remaining.get("type", "")
+        if node_type == "github":
+            owner = self.remaining.get("owner", "")
+            repo = self.remaining.get("repo", "")
+            rev = self.remaining.get("rev", "")
+            return f"github:{owner}/{repo}/{rev}"
+        elif node_type == "git":
+            url = self.remaining.get("url", "")
+            rev = self.remaining.get("rev", "")
+            return f"git+{url}?rev={rev}"
+        elif node_type == "path":
+            path = self.remaining.get("path", "")
+            return f"path:{path}"
+        elif node_type == "gitlab":
+            owner = self.remaining.get("owner", "")
+            repo = self.remaining.get("repo", "")
+            rev = self.remaining.get("rev", "")
+            return f"gitlab:{owner}/{repo}/{rev}"
+        else:
+            return f"{node_type}:{self.remaining.get('url', '')}"
 
 
 @dataclass
