@@ -67,7 +67,8 @@ class LockFile:
     nodes: dict[str, Node] = field(default_factory=dict)
 
     @property
-    def root_node(self) -> Node:
+    def root_node(self) ->Node:
+        """TODO: Implement this function"""
         return self.nodes[self.root]
 
     @classmethod
