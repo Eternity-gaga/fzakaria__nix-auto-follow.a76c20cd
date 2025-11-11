@@ -7,7 +7,7 @@ from typing import Any, TextIO
 
 @dataclass
 class ProgramArguments:
-    filename: str = "flake.lock"
+    filename: str = 'flake.lock'
     in_place: bool = False
     check: bool = False
 
