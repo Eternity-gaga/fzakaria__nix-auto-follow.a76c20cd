@@ -40,8 +40,6 @@ class Node:
 
         @see https://nix.dev/manual/nix/2.22/command-ref/new-cli/nix3-flake#types
         """
-        if "original" not in self.remaining:
-            raise ValueError("Node does not have a locked attribute.")
         original = self.remaining["original"]
         ref = f"/{original['ref']}" if "ref" in original else ""
         rev = f"/{original['rev']}" if "rev" in original else ""
