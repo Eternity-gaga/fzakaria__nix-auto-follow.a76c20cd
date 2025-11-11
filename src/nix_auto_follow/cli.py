@@ -42,7 +42,6 @@ class Node:
         """
         if "original" not in self.remaining:
             raise ValueError("Node does not have a locked attribute.")
-        original = self.remaining["original"]
         ref = f"/{original['ref']}" if "ref" in original else ""
         rev = f"/{original['rev']}" if "rev" in original else ""
         rev_or_ref = next((x for x in [rev, ref] if x), "")
