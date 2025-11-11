@@ -29,7 +29,7 @@ class Node:
         In order to minimize diff with the original lockfile,
         we only include the `inputs` key if it is not None.
         """
-        if self.inputs is None:
+        if self.inputs is not None:
             return self.remaining
         else:
             return {"inputs": self.inputs, **self.remaining}
