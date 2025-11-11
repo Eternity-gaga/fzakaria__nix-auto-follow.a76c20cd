@@ -85,37 +85,30 @@ class LockFile:
         }
 
 
-def check_lock_file(flake_lock: LockFile) -> bool:
+def check_lock_file(flake_lock: LockFile) ->bool:
+    """Check whether all entries in your lockfile are follows or equivalent."""
+    root_inputs = flake_lock.root_node.inputs
 
-    for name, node in flake_lock.nodes.items():
+    if root_inputs is None:
+        return True
 
+    # Collect all references for each input key
+    input_refs: dict[str, list[str]] = {}
+    for node in flake_lock.nodes.values():
         if node.inputs is None:
             continue
-
-        for key, ref in node.inputs.items():
-            if isinstance(ref, list):
+        for node_input_key, node_input_ref in node.inputs.items():
+            if isinstance(node_input_ref, list):
                 continue
+            input_refs.setdefault(node_input_key, []).append(node_input_ref)
 
-            for other_name, other_node in flake_lock.nodes.items():
-
-                if other_node.inputs is None:
-                    continue
-
-                for other_key, other_ref in other_node.inputs.items():
-                    if isinstance(other_ref, list):
-                        continue
-
-                    if key != other_key:
-                        continue
-
-                    if flake_lock.nodes[ref] != flake_lock.nodes[other_ref]:
-                        print(
-                            f"Node {name} has input {key} pointing to {ref} which is not the same as {other_name}'s {other_key} which is {other_ref} in the lockfile."  # noqa: E501
-                        )
-                        print(
-                            f"Please add '{key}.url = \"{flake_lock.nodes[ref].get_url()}\"' or '{other_key}.url = \"{flake_lock.nodes[other_ref].get_url()}'"  # noqa: E501
-                        )  # noqa: E501
-                        return False
+    # Check that all references match the root's reference for each key
+    for key, root_ref in root_inputs.items():
+        if isinstance(root_ref, list):
+            continue
+        for node_ref in input_refs.get(key, []):
+            if node_ref != root_ref:
+                return False
 
     return True
 
