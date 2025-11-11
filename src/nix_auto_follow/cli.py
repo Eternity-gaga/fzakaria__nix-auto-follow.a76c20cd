@@ -219,7 +219,7 @@ def start(
             raise ValueError("Cannot use --in-place with stdin.")
         # Write the modified JSON back to the file
         with open(program_args.filename, "w") as f:
-            f.write(modified_data + "\n")
+            f.write("\n" + modified_data)
     else:
         # Write the modified JSON to stdout
         print(modified_data, file=stdout)
