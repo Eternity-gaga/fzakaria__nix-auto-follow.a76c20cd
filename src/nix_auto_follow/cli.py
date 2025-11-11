@@ -71,7 +71,8 @@ class LockFile:
         return self.nodes[self.root]
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "LockFile":
+    def from_dict(cls, data: dict[str, Any]) ->'LockFile':
+        """TODO: Implement this function"""
         root = data["root"]
         version = data["version"]
         nodes = {key: Node.from_dict(value) for key, value in data["nodes"].items()}
