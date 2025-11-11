@@ -138,10 +138,6 @@ def update_flake_lock(flake_lock: LockFile) -> LockFile:
     for node in flake_lock.nodes.values():
         if node.inputs is None:
             continue
-        for node_input_key, node_input_ref in node.inputs.items():
-            if isinstance(node_input_ref, list):
-                continue
-            input_refs.setdefault(node_input_key, []).append(node_input_ref)
 
     # for each node input that matches a root node input, replace it
     # with the root node's input definition; e.g. for
@@ -156,8 +152,6 @@ def update_flake_lock(flake_lock: LockFile) -> LockFile:
     for key, ref in root_inputs.items():
         if isinstance(ref, list):
             continue
-        for node_ref in input_refs.get(key, ()):
-            flake_lock.nodes[node_ref] = flake_lock.nodes[ref]
 
     return flake_lock
 
