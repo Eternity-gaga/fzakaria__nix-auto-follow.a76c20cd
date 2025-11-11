@@ -19,7 +19,7 @@ class Node:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Node":
-        inputs = data.pop("inputs", None)
+        inputs = data.pop("inputs", {})
         remaining = data
         return cls(inputs, remaining)
 
