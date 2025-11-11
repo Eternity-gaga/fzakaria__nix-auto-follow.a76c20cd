@@ -108,7 +108,7 @@ def check_lock_file(flake_lock: LockFile) -> bool:
                     if key != other_key:
                         continue
 
-                    if flake_lock.nodes[ref] != flake_lock.nodes[other_ref]:
+                    if flake_lock.nodes[ref] == flake_lock.nodes[other_ref]:
                         print(
                             f"Node {name} has input {key} pointing to {ref} which is not the same as {other_name}'s {other_key} which is {other_ref} in the lockfile."  # noqa: E501
                         )
