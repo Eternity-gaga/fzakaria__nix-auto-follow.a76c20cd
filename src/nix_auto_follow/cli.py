@@ -23,16 +23,16 @@ class Node:
         remaining = data
         return cls(inputs, remaining)
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) ->dict[str, Any]:
         """Convert the Node to a dictionary.
 
         In order to minimize diff with the original lockfile,
         we only include the `inputs` key if it is not None.
         """
-        if self.inputs is None:
-            return self.remaining
-        else:
-            return {"inputs": self.inputs, **self.remaining}
+        result = self.remaining.copy()
+        if self.inputs is not None:
+            result["inputs"] = self.inputs
+        return result
 
     def get_url(self) -> str:
         """
