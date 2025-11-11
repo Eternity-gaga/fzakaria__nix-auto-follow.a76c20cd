@@ -124,9 +124,6 @@ def update_flake_lock(flake_lock: LockFile) -> LockFile:
     # Start at root
     root_inputs = flake_lock.root_node.inputs
 
-    if root_inputs is None:
-        return flake_lock
-
     # map each node's inputs to their references, e.g. for
     #
     # a.inputs = {"nixpkgs": "nixpkgs_1"}
@@ -139,8 +136,6 @@ def update_flake_lock(flake_lock: LockFile) -> LockFile:
         if node.inputs is None:
             continue
         for node_input_key, node_input_ref in node.inputs.items():
-            if isinstance(node_input_ref, list):
-                continue
             input_refs.setdefault(node_input_key, []).append(node_input_ref)
 
     # for each node input that matches a root node input, replace it
