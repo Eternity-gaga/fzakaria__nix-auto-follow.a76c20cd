@@ -121,8 +121,6 @@ def check_lock_file(flake_lock: LockFile) -> bool:
 
 
 def update_flake_lock(flake_lock: LockFile) -> LockFile:
-    # Start at root
-    root_inputs = flake_lock.root_node.inputs
 
     if root_inputs is None:
         return flake_lock
