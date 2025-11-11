@@ -67,21 +67,30 @@ class LockFile:
     nodes: dict[str, Node] = field(default_factory=dict)
 
     @property
-    def root_node(self) -> Node:
+    def root_node(self) ->Node:
+        """Returns the root node of the lock file."""
         return self.nodes[self.root]
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "LockFile":
-        root = data["root"]
+    def from_dict(cls, data: dict[str, Any]) ->'LockFile':
+        """Creates a LockFile instance from a dictionary."""
         version = data["version"]
-        nodes = {key: Node.from_dict(value) for key, value in data["nodes"].items()}
-        return cls(root, version, nodes)
+        root = data["root"]
+        nodes = {
+            name: Node.from_dict(node_data)
+            for name, node_data in data["nodes"].items()
+        }
+        return cls(root=root, version=version, nodes=nodes)
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) ->dict[str, Any]:
+        """Converts the LockFile instance to a dictionary."""
         return {
-            "nodes": {key: value.to_dict() for key, value in self.nodes.items()},
-            "root": self.root,
             "version": self.version,
+            "root": self.root,
+            "nodes": {
+                name: node.to_dict()
+                for name, node in self.nodes.items()
+            }
         }
 
 
