@@ -98,14 +98,8 @@ def check_lock_file(flake_lock: LockFile) -> bool:
 
             for other_name, other_node in flake_lock.nodes.items():
 
-                if other_node.inputs is None:
-                    continue
-
                 for other_key, other_ref in other_node.inputs.items():
                     if isinstance(other_ref, list):
-                        continue
-
-                    if key != other_key:
                         continue
 
                     if flake_lock.nodes[ref] != flake_lock.nodes[other_ref]:
