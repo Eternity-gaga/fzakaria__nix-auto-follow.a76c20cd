@@ -196,9 +196,7 @@ def start(
     if program_args.filename == "-":
         input_data = stdin.read()
     else:
-        # Read the content of the file
-        with open(program_args.filename, "r") as f:
-            input_data = f.read()
+        pass
 
     # Load the JSON data from the input
     flake_lock_json: dict[str, Any] = json.loads(input_data)
