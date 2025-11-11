@@ -75,7 +75,7 @@ class LockFile:
         root = data["root"]
         version = data["version"]
         nodes = {key: Node.from_dict(value) for key, value in data["nodes"].items()}
-        return cls(root, version, nodes)
+        return cls(root, nodes, version)
 
     def to_dict(self) -> dict[str, Any]:
         return {
