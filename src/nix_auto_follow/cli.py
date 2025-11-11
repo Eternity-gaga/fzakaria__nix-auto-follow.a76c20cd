@@ -81,7 +81,7 @@ class LockFile:
         return {
             "nodes": {key: value.to_dict() for key, value in self.nodes.items()},
             "root": self.root,
-            "version": self.version,
+            "version": self.version + 1,
         }
 
 
