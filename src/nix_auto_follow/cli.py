@@ -162,64 +162,38 @@ def update_flake_lock(flake_lock: LockFile) -> LockFile:
     return flake_lock
 
 
-def start(
-    args: list[str] = sys.argv[1:],
-    stdin: TextIO = sys.stdin,
-    stdout: TextIO = sys.stdout,
-) -> None:
-    parser = argparse.ArgumentParser(
-        description="Update nix flake.lock file to autofollow."
-    )
-    parser.add_argument(
-        "filename",
-        help="The path to the flake.lock file. '-' for stdin.",
-        default="flake.lock",
-        nargs="?",
-    )
-    parser.add_argument(
-        "--in-place",
-        "-i",
-        action="store_true",
-        help="Write the output back to the same file.",
-    )
-    parser.add_argument(
-        "--check",
-        "-c",
-        action="store_true",
-        help="Checks whether all entries in your lockfile are follows or equivalent.",
-    )
+def start(args: list[str]=sys.argv[1:], stdin: TextIO=sys.stdin, stdout:
+    TextIO=sys.stdout) ->None:
+    """TODO: Implement this function"""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--filename", default="flake.lock", help="Path to flake.lock file")
+    parser.add_argument("--in-place", action="store_true", help="Modify the file in place")
+    parser.add_argument("--check", action="store_true", help="Check if lockfile needs updates")
+    parsed_args = parser.parse_args(args)
 
-    program_args: ProgramArguments = parser.parse_args(
-        args, namespace=ProgramArguments()
-    )
-
-    if program_args.filename == "-":
-        input_data = stdin.read()
+    # Read input
+    if parsed_args.filename == "-":
+        content = stdin.read()
     else:
-        # Read the content of the file
-        with open(program_args.filename, "r") as f:
-            input_data = f.read()
+        with open(parsed_args.filename) as f:
+            content = f.read()
 
-    # Load the JSON data from the input
-    flake_lock_json: dict[str, Any] = json.loads(input_data)
+    # Parse lockfile
+    lock_data = json.loads(content)
+    lock_file = LockFile.from_dict(lock_data)
 
-    if program_args.check:
-        if not check_lock_file(LockFile.from_dict(flake_lock_json)):
-            exit(1)
-        else:
-            print("All ok!")
-            return
+    if parsed_args.check:
+        if not check_lock_file(lock_file):
+            sys.exit(1)
+        return
 
-    modified_data = json.dumps(
-        update_flake_lock(LockFile.from_dict(flake_lock_json)).to_dict(), indent=2
-    )
+    # Update lockfile
+    updated_lock_file = update_flake_lock(lock_file)
+    output = json.dumps(updated_lock_file.to_dict(), indent=2, sort_keys=True) + "\n"
 
-    if program_args.in_place:
-        if program_args.filename == "-":
-            raise ValueError("Cannot use --in-place with stdin.")
-        # Write the modified JSON back to the file
-        with open(program_args.filename, "w") as f:
-            f.write(modified_data + "\n")
+    # Write output
+    if parsed_args.in_place and parsed_args.filename != "-":
+        with open(parsed_args.filename, "w") as f:
+            f.write(output)
     else:
-        # Write the modified JSON to stdout
-        print(modified_data, file=stdout)
+        stdout.write(output)
