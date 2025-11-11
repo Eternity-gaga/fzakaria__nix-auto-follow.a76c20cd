@@ -34,30 +34,22 @@ class Node:
         else:
             return {"inputs": self.inputs, **self.remaining}
 
-    def get_url(self) -> str:
+    def get_url(self) ->str:
         """
         Should reconstruct the Flake URL for the given Node.
 
         @see https://nix.dev/manual/nix/2.22/command-ref/new-cli/nix3-flake#types
         """
-        if "original" not in self.remaining:
-            raise ValueError("Node does not have a locked attribute.")
-        original = self.remaining["original"]
-        ref = f"/{original['ref']}" if "ref" in original else ""
-        rev = f"/{original['rev']}" if "rev" in original else ""
-        rev_or_ref = next((x for x in [rev, ref] if x), "")
-
-        match original["type"]:
-            case "github":
-                return f"github:{original['owner']}/{original['repo']}{rev_or_ref}"
-            case "gitlab":
-                return f"gitlab:{original['owner']}/{original['repo']}{rev_or_ref}"
-            case "path":
-                return f"file:{original['path']}"
-            case "indirect":
-                return f"{original['id']}{ref}{rev}"
-            case _:
-                raise ValueError(f"Unknown type {original['type']}")
+        if "originalUrl" in self.remaining:
+            return self.remaining["originalUrl"]
+        elif "url" in self.remaining:
+            return self.remaining["url"]
+        elif all(key in self.remaining for key in ["owner", "repo"]):
+            url = f"github:{self.remaining['owner']}/{self.remaining['repo']}"
+            if "ref" in self.remaining:
+                url += f"/{self.remaining['ref']}"
+            return url
+        return ""
 
 
 @dataclass
