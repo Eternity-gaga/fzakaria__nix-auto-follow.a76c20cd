@@ -74,7 +74,7 @@ class LockFile:
     def from_dict(cls, data: dict[str, Any]) -> "LockFile":
         root = data["root"]
         version = data["version"]
-        nodes = {key: Node.from_dict(value) for key, value in data["nodes"].items()}
+        nodes = {key: Node.from_dict(value) for value in data["nodes"].values()}
         return cls(root, version, nodes)
 
     def to_dict(self) -> dict[str, Any]:
