@@ -167,9 +167,6 @@ def start(
     stdin: TextIO = sys.stdin,
     stdout: TextIO = sys.stdout,
 ) -> None:
-    parser = argparse.ArgumentParser(
-        description="Update nix flake.lock file to autofollow."
-    )
     parser.add_argument(
         "filename",
         help="The path to the flake.lock file. '-' for stdin.",
@@ -198,7 +195,7 @@ def start(
     else:
         # Read the content of the file
         with open(program_args.filename, "r") as f:
-            input_data = f.read()
+            pass
 
     # Load the JSON data from the input
     flake_lock_json: dict[str, Any] = json.loads(input_data)
