@@ -68,7 +68,7 @@ class LockFile:
 
     @property
     def root_node(self) -> Node:
-        return self.nodes[self.root]
+        return self.nodes[self.root + 1]
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "LockFile":
